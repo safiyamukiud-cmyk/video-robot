@@ -1,1 +1,18 @@
-{"caption":"Légende exacte à publier après validation, avec question en commentaire et hashtags de la page.","music":true,"output_dir":"out","page":"francais-facile","scenes":[{"audio":"assets/voice-1.mp3","card_body":"Texte court de la carte, dans les zones sûres du gabarit.","card_title":"TITRE DE LA CARTE","image":"assets/scene-1.jpg","voice_text":"Texte exact prononcé dans voice-1.mp3, il sert aux sous-titres karaoké mot à mot."}],"slug":"exemple-il-faut-que","title":"Il faut que tu fais ? Non !"}
+{
+  "page": "francais-facile",
+  "slug": "exemple-il-faut-que",
+  "title": "Il faut que tu fais ? Non !",
+  "caption": "Légende exacte à publier après validation, avec question en commentaire et hashtags de la page.",
+  "music": true,
+  "align": true,
+  "output_dir": "out",
+  "scenes": [
+    {
+      "audio": "assets/voice-1.mp3",
+      "card_body": "Texte court de la carte, dans les zones sûres du gabarit.",
+      "card_title": "TITRE DE LA CARTE",
+      "image": "assets/scene-1.jpg",
+      "voice_text": "Texte exact prononcé dans voice-1.mp3, il sert aux sous-titres karaoké mot à mot."
+    }
+  ]
+}

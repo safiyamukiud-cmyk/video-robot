@@ -1,0 +1,12 @@
+# Pipeline vidéo professionnel — dépendances Python
+Pillow
+# Alignement mot à mot optionnel (pipeline/align.py). Épinglés :
+# av 19 est incompatible avec faster-whisper 1.2.1 (metadata_errors).
+# Installation recommandée dans le venv dédié .venv-whisper/ :
+#   python3 -m venv .venv-whisper
+#   .venv-whisper/bin/pip install faster-whisper==1.2.1 av==14.2.0
+# Le modèle (base, ~140 Mo) se télécharge au premier usage dans
+# modeles-whisper/. Sans ces paquets, le rendu retombe automatiquement
+# sur l'estimation proportionnelle des sous-titres.
+faster-whisper==1.2.1
+av==14.2.0

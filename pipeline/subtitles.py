@@ -1,12 +1,16 @@
 """Sous-titres karaoké mot à mot (format ASS, rendu par libass).
 
-Le timing de chaque mot est estimé proportionnellement à sa longueur dans la
-durée réelle du segment audio correspondant (mesurée au ffprobe). Ce n'est
-pas un alignement forcé phonème par phonème, mais le mot en cours de lecture
-est surligné en orange au rythme de la voix, comme les formats qui
-performent (ex. Quest Bdarija), au lieu d'une phrase figée par écran.
+Deux sources de timing, par ordre de préférence :
+1. `word_timings` de la scène, quand l'alignement faster-whisper
+   (`pipeline/align.py`) a réussi : vrais timestamps de la voix, pauses
+   comprises, texte toujours celui du script.
+2. Sinon, estimation proportionnelle à la longueur des mots dans la durée
+   réelle du segment audio (mesurée au ffprobe) : repli automatique.
 
-Affichage par groupes de ~5 mots maximum pour rester lisible en vertical.
+Dans les deux cas, le mot en cours de lecture est surligné en orange au
+rythme de la voix, comme les formats qui performent (ex. Quest Bdarija),
+au lieu d'une phrase figée par écran. Affichage par groupes de 4 mots
+pour rester lisible en vertical.
 """
 import math
 import re
@@ -44,7 +48,8 @@ def word_timings(text: str, start: float, duration: float):
 
 
 def build_ass(scenes, template) -> str:
-    """scenes: [{voice_text, voice_start, voice_duration}] -> contenu .ass."""
+    """scenes: [{voice_text, voice_start, voice_duration,
+    word_timings?}] -> contenu .ass."""
     accent = "&H%02X%02X%02X" % (template.accent[2], template.accent[1], template.accent[0])
     header = f"""[Script Info]
 ScriptType: v4.00+
@@ -62,12 +67,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [header]
     for sc in scenes:
-        timings = word_timings(sc["voice_text"], sc["voice_start"], sc["voice_duration"])
+        timings = sc.get("word_timings") or word_timings(
+            sc["voice_text"], sc["voice_start"], sc["voice_duration"])
         for i in range(0, len(timings), GROUP):
             group = timings[i:i + GROUP]
             parts = []
-            for word, t0, t1 in group:
-                k = max(1, int(round((t1 - t0) * 100)))  # centisecondes karaoké
+            for j, (word, t0, t1) in enumerate(group):
+                # Durée karaoké jusqu'au mot suivant : les pauses réelles
+                # (alignement) retardent le surlignage, comme la voix.
+                nxt = group[j + 1][1] if j + 1 < len(group) else t1
+                k = max(1, int(round(max(0.05, nxt - t0) * 100)))
                 parts.append(r"{\k%d}%s" % (k, _clean(word)))
             lines.append(
                 f"Dialogue: 0,{_ts(group[0][1])},{_ts(group[-1][2])},Karaoke,,0,0,0,,"

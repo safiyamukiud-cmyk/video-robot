@@ -4,3 +4,7 @@ out/
 work-*/
 *.mp4
 *.wav
+.venv-whisper/
+modeles-whisper/
+tests-whisper/venv/
+tests-whisper/modeles/

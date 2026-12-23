@@ -16,7 +16,7 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-from . import music, qc, subtitles, templates
+from . import align, music, qc, subtitles, templates
 from .templates import CARD, FPS, H, W
 
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -132,6 +132,19 @@ def render(job_path: str) -> dict:
         t += sc["scene_duration"]
     total = t
 
+    # --- alignement mot à mot (optionnel, repli silencieux) ---
+    # Job : "align": false pour désactiver, {"model":..., "language":...}
+    # pour régler ; absent/true = activé (modèle base, langue de la page).
+    align_opt = job.get("align", True)
+    if align_opt:
+        opts = align_opt if isinstance(align_opt, dict) else {}
+        alignment = align.align_scenes(
+            scenes, base,
+            language=opts.get("language", tpl.lang),
+            model=opts.get("model", align.DEFAULT_MODEL))
+    else:
+        alignment = {"used": False, "reason": "désactivé dans le job"}
+
     # --- segments vidéo : zoom lent alterné + carte qui apparaît en fondu ---
     seg_files = []
     for i, sc in enumerate(scenes):
@@ -218,7 +231,8 @@ def render(job_path: str) -> dict:
             fh.write(f"## Scène {i} — {sc['card_title']}\n{sc['voice_text']}\n\n")
     report = qc.check(out_mp4, scenes)
     report.update({"page": tpl.key, "voice": tpl.voice,
-                   "voice_speed": tpl.voice_speed, "music_ducking": bool(job.get("music", True))})
+                   "voice_speed": tpl.voice_speed, "music_ducking": bool(job.get("music", True)),
+                   "subtitle_alignment": alignment})
     with open(os.path.join(out_dir, job["slug"] + "-qc.json"), "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=2)
     return {"video": out_mp4, "cover": cover, "caption": caption,
