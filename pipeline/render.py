@@ -150,7 +150,7 @@ def render(job_path: str) -> dict:
              "-i", os.path.join(base, sc["image"]), "-loop", "1", "-i", ov,
              "-filter_complex", fc, "-map", "[v]", "-frames:v", str(frames),
              "-r", str(FPS), "-c:v", "libx264", "-crf", "18",
-             "-preset", "medium", seg])
+             "-preset", "medium", "-pix_fmt", "yuv420p", "-profile:v", "high", seg])
         seg_files.append(seg)
 
     # --- transitions fondues entre scènes (xfade) ---
@@ -201,7 +201,7 @@ def render(job_path: str) -> dict:
          "-filter_complex",
          vfilter.replace("[vout]", "[vpre]") + f";[vpre]ass={ass_path}[vout];" + afilter,
          "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.3f}",
-         "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+         "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-profile:v", "high", "-movflags", "+faststart",
          "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out_mp4])
 
     # --- livrables systématiques : couverture, légende, script, QC ---
